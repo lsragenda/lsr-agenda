@@ -51,6 +51,10 @@ button { cursor: pointer; }
 h1 { font-family: var(--display); font-style: italic; font-weight: 700; font-size: 30px; letter-spacing: .03em; text-transform: uppercase; margin: 0; line-height: 1; text-wrap: balance; }
 .logo { background: var(--logo) center / contain no-repeat; width: 84px; height: 34px; flex: none; }
 .logo.sm { width: 96px; height: 38px; opacity: .9; }
+/* Logo: de randen gloeien heel zacht en het logo wiegt langzaam heen en weer. */
+@keyframes logoGlow { 0%, 100% { filter: drop-shadow(0 0 1.5px rgba(25, 211, 107, .22)); } 50% { filter: drop-shadow(0 0 6px rgba(25, 211, 107, .5)); } }
+@keyframes logoSway { 0%, 100% { transform: perspective(420px) rotateY(-18deg); } 50% { transform: perspective(420px) rotateY(18deg); } }
+.brand .logo { animation: logoGlow 4.5s ease-in-out infinite, logoSway 10s ease-in-out infinite; }
 .word { font-family: var(--display); font-style: italic; font-weight: 700; font-size: 30px; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); line-height: 1; margin-left: auto; padding-left: 14px; border-left: 3px solid var(--brand); transform: skewX(-8deg); }
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: -8px; }
 .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
