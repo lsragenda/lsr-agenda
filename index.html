@@ -689,9 +689,21 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       box.append(h("div", { class: "acc" },
         h("span", { class: "em", text: a.email || "(geen e-mail)" }),
         h("span", { class: "tag" + (a.role === "admin" ? " hw" : ""), text: a.role === "admin" ? "Beheerder" : st ? "Crew · " + st.name : "Nog niet gekoppeld" }),
-        a.id !== state.uid && h("button", { class: "btn sm", type: "button", onclick: function () { setRole(a.id, a.role === "admin" ? "crew" : "admin"); } }, a.role === "admin" ? "Geen beheerder meer" : "Maak beheerder")));
+        a.id !== state.uid && h("button", { class: "btn sm", type: "button", onclick: function () { setRole(a.id, a.role === "admin" ? "crew" : "admin"); } }, a.role === "admin" ? "Geen beheerder meer" : "Maak beheerder"),
+        a.id !== state.uid && delBtn(a)));
     });
     return box;
+  }
+  function delBtn(a) {
+    var b = h("button", { class: "btn sm danger", type: "button" }, "Verwijder account"), armed = false;
+    b.addEventListener("click", async function () {
+      if (!armed) { armed = true; b.textContent = "Zeker weten? Verwijder"; b.classList.add("sure"); setTimeout(function () { armed = false; b.textContent = "Verwijder account"; b.classList.remove("sure"); }, 5000); return; }
+      b.disabled = true;
+      var r = await sb.rpc("delete_account", { p_id: a.id });
+      if (r.error) { b.disabled = false; alert("Verwijderen is niet gelukt. Heb je het SQL-stukje voor verwijderen al in Supabase uitgevoerd?"); return; }
+      await loadAccounts(); if (loaders.staff) loaders.staff();
+    });
+    return b;
   }
   async function setRole(id, role) {
     var r = await sb.from("profiles").update({ role: role }).eq("id", id);

@@ -110,3 +110,14 @@ alter publication supabase_realtime add table public.profiles;
 -- Toegang voor de website (nodig bij nieuwe Supabase-projecten)
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.events, public.staff, public.profiles to authenticated;
+
+-- Beheerder kan een account verwijderen
+create or replace function public.delete_account(p_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'niet toegestaan'; end if;
+  if p_id = auth.uid() then raise exception 'je kunt jezelf niet verwijderen'; end if;
+  delete from auth.users where id = p_id;
+end $$;
+revoke all on function public.delete_account(uuid) from public, anon;
+grant execute on function public.delete_account(uuid) to authenticated;
