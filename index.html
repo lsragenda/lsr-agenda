@@ -172,6 +172,12 @@ h1 { font-family: var(--display); font-style: italic; font-weight: 700; font-siz
 .ev:hover { background: var(--line); }
 .ev:focus-visible { outline: 2px solid var(--beam); }
 .ev.cancelled { text-decoration: line-through; opacity: .6; }
+.legendrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0; min-height: 40px; }
+.gear { background: transparent; border: 1px solid var(--line); border-radius: 2px; color: var(--muted); width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin-left: auto; transition: color .2s ease, border-color .2s ease; }
+.gear:hover, .gear:focus-visible { color: var(--text); border-color: var(--brand); }
+.gear svg { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.gear:hover svg, .gear:focus-visible svg { transform: rotate(90deg); }
+.gear[hidden] { display: none; }
 .legend { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--tc); margin-right: 6px; }
 @media (max-width: 560px) {
@@ -280,7 +286,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   </header>
   <div class="toolbar">
     <span class="live" id="live"><i></i><span id="liveText">Verbinden…</span></span>
-    <div class="actions"><button class="btn" id="settingsBtn" type="button" hidden>Instellingen</button><button class="btn" id="logoutBtn" type="button" hidden>Uitloggen</button><button class="btn primary" id="addBtn" type="button">New event</button></div>
+    <div class="actions"><button class="btn" id="logoutBtn" type="button" hidden>Uitloggen</button><button class="btn primary" id="addBtn" type="button">New event</button></div>
   </div>
   <div id="notice"></div>
   <section id="next"></section>
@@ -307,8 +313,13 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       <option value="geannuleerd">Geannuleerd</option>
     </select>
   </div>
-  <div class="legend" id="legend" aria-label="Legenda">
-    <span data-type="show">Show</span><span data-type="opbouw">Opbouw</span><span data-type="instellen">Instellen</span>
+  <div class="legendrow">
+    <div class="legend" id="legend" aria-label="Legenda">
+      <span data-type="show">Show</span><span data-type="opbouw">Opbouw</span><span data-type="instellen">Instellen</span>
+    </div>
+    <button class="gear" id="settingsBtn" type="button" hidden aria-label="Instellingen" title="Instellingen">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01A1.7 1.7 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+    </button>
   </div>
   <main id="main"></main>
 </div>
