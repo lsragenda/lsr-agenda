@@ -229,6 +229,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .authbox .msg { font-size: 14px; min-height: 20px; }
 .authbox .msg.err { color: var(--warn); }
 #q[hidden] { display: none; }
+.authbox .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
 .acc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
 .acc .em { flex: 1 1 200px; word-break: break-all; }
 .overlay { position: fixed; inset: 0; background: rgba(5,6,9,.75); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; z-index: 10; }
@@ -1272,7 +1273,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
         h("button", { type: "button", "aria-pressed": mode === "login" ? "true" : "false", onclick: function () { showAuth("login"); } }, "Inloggen"),
         h("button", { type: "button", "aria-pressed": mode === "signup" ? "true" : "false", onclick: function () { showAuth("signup"); } }, "Account maken")));
     } else box.append(h("h2", { text: "Nieuw wachtwoord kiezen" }));
-    var form = h("form", { novalidate: true }, mode !== "recovery" && email, pw, go, msg);
+    var show = h("input", { type: "checkbox", id: "a-show" });
+    show.addEventListener("change", function () { pw.type = show.checked ? "text" : "password"; });
+    var showRow = h("label", { class: "check", for: "a-show" }, show, "Toon wachtwoord");
+    var form = h("form", { novalidate: true }, mode !== "recovery" && email, pw, showRow, go, msg);
     box.append(form);
     if (mode === "login") box.append(h("button", { class: "btn sm", type: "button", style: "margin-top:12px", onclick: async function () {
       if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) { msg.className = "msg err"; msg.textContent = "Vul eerst je e-mailadres in."; return; }
