@@ -228,6 +228,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .authbox form { display: grid; gap: 12px; }
 .authbox .msg { font-size: 14px; min-height: 20px; }
 .authbox .msg.err { color: var(--warn); }
+#q[hidden] { display: none; }
 .acc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
 .acc .em { flex: 1 1 200px; word-break: break-all; }
 .overlay { position: fixed; inset: 0; background: rgba(5,6,9,.75); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; z-index: 10; }
@@ -287,6 +288,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       <button type="button" data-view="komend" aria-pressed="true">Next up</button>
       <button type="button" data-view="kalender" aria-pressed="false">Calendar</button>
       <button type="button" data-view="afgelopen" aria-pressed="false">Past</button>
+      <button type="button" data-view="beschikbaar" aria-pressed="false" style="display:none">Availability</button>
       <button type="button" data-view="personeel" aria-pressed="false">Staff</button>
     </div>
     <input class="field grow" id="q" type="search" placeholder="Zoek op event, locatie, klant of crew" aria-label="Zoeken">
@@ -623,21 +625,26 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     document.getElementById("addBtn").hidden = !state.canWrite;
     var n = document.getElementById("notice"); n.textContent = "";
     var stTab = document.querySelector('.seg button[data-view="personeel"]'); if (stTab) stTab.style.display = state.crew ? "none" : "";
+    var avTab = document.querySelector('.seg button[data-view="beschikbaar"]'); if (avTab) avTab.style.display = state.crew && state.linked ? "" : "none";
     if (state.crew && state.view === "personeel") state.view = "komend";
+    if ((!state.crew || !state.linked) && state.view === "beschikbaar") state.view = "komend";
+    var availView = state.view === "beschikbaar";
+    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === state.view ? "true" : "false"); });
     if (state.crew) {
       if (state.profileErr) n.append(h("div", { class: "notice", text: "Technische fout bij het ophalen van je rol: " + state.profileErr }));
       n.append(h("div", { class: "notice" }, h("b", { text: state.linked ? "Jouw agenda" : "Account aangemaakt" }),
-        state.linked ? " Hier zie je alleen de klussen waar je op staat. Wijzigen kan niet, alleen je beschikbaarheid doorgeven." : " Je bent ingelogd als " + state.email + ". De eigenaar moet je nog koppelen aan je naam. Zodra dat gebeurd is, zie je hier je klussen."));
-      if (state.linked) n.append(crewOffPanel());
+        state.linked ? " Hier zie je alleen de klussen waar je op staat. Wijzigen kan niet. Geef je beschikbaarheid door op het tabblad Availability." : " Je bent ingelogd als " + state.email + ". De eigenaar moet je nog koppelen aan je naam. Zodra dat gebeurd is, zie je hier je klussen."));
     } else if (!db) n.append(h("div", { class: "notice", text: "De agenda is niet verbonden." }));
     var staffView = state.view === "personeel";
-    document.getElementById("next").hidden = staffView;
-    document.getElementById("legend").hidden = staffView;
-    document.getElementById("typeFilter").hidden = staffView;
-    document.getElementById("statusFilter").hidden = staffView;
+    document.getElementById("next").hidden = staffView || availView;
+    document.getElementById("legend").hidden = staffView || availView;
+    document.getElementById("typeFilter").hidden = staffView || availView;
+    document.getElementById("statusFilter").hidden = staffView || availView;
+    document.getElementById("q").hidden = availView;
     document.getElementById("q").placeholder = staffView ? "Zoek personeel" : "Zoek op event, locatie, klant of crew";
     document.getElementById("addBtn").textContent = staffView ? "+ Personeel toevoegen" : "New event";
-    if (staffView) { renderStaff(); }
+    if (availView) { var mn = document.getElementById("main"); mn.textContent = ""; mn.append(crewOffPanel()); }
+    else if (staffView) { renderStaff(); }
     else {
       renderNext();
       if (state.view === "kalender") renderCalendar(); else renderList(state.view === "afgelopen");
