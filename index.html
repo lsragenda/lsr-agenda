@@ -172,6 +172,7 @@ h1 { font-family: var(--display); font-style: italic; font-weight: 700; font-siz
 .ev:hover { background: var(--line); }
 .ev:focus-visible { outline: 2px solid var(--beam); }
 .ev.cancelled { text-decoration: line-through; opacity: .6; }
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
 .legendrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0; min-height: 40px; }
 .gear { background: transparent; border: 1px solid var(--line); border-radius: 2px; color: var(--muted); width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; margin-left: auto; transition: color .2s ease, border-color .2s ease; }
 .gear:hover, .gear:focus-visible { color: var(--text); border-color: var(--brand); }
@@ -278,6 +279,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -1467,6 +1469,56 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   }
   init();
 
+})();
+</script>
+<script>
+/* Achtergrond: af en toe een groene laserstraal die rustig over het scherm zwiept. Heel zacht, zodat het nooit afleidt.
+   Sterkte aanpassen: verander INTENSITY (0.05 = bijna onzichtbaar, 0.2 = duidelijk). */
+(function () {
+  var INTENSITY = 0.13;
+  var cv = document.getElementById("bg");
+  if (!cv || !cv.getContext) return;
+  try { if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { cv.remove(); return; } } catch (x) {}
+  var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, beams = [], nextAt = 1500, last = 0, clock = 0;
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function spawn() {
+    var side = Math.floor(Math.random() * 4), m = 60, x, y;
+    if (side === 0) { x = rnd(0, W); y = -m; } else if (side === 1) { x = W + m; y = rnd(0, H); }
+    else if (side === 2) { x = rnd(0, W); y = H + m; } else { x = -m; y = rnd(0, H); }
+    var tx = rnd(W * .2, W * .8), ty = rnd(H * .2, H * .8), a0 = Math.atan2(ty - y, tx - x);
+    var sweep = rnd(.25, .6) * (Math.random() < .5 ? -1 : 1), life = rnd(5000, 8500), n = Math.random() < .3 ? 3 : 1, gap = rnd(.09, .16);
+    for (var i = 0; i < n; i++) beams.push({ x: x, y: y, a0: a0 + (i - (n - 1) / 2) * gap, sweep: sweep, life: life, born: clock, w: rnd(.8, 1.4) });
+  }
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = Math.min(ts - (last || ts), 100); last = ts; clock += dt;
+    if (clock >= nextAt && beams.length < 4) { spawn(); nextAt = clock + rnd(3000, 8000); }
+    ctx.clearRect(0, 0, W, H);
+    if (!beams.length) return;
+    ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+    var len = Math.sqrt(W * W + H * H) * 1.5;
+    beams = beams.filter(function (b) {
+      var t = (clock - b.born) / b.life; if (t >= 1) return false;
+      var a = b.a0 + b.sweep * (ease(t) - .5), env = Math.pow(Math.sin(Math.PI * t), 1.6) * INTENSITY;
+      var ex = b.x + Math.cos(a) * len, ey = b.y + Math.sin(a) * len;
+      var g = ctx.createLinearGradient(b.x, b.y, ex, ey);
+      g.addColorStop(0, "rgba(25,211,107," + env + ")"); g.addColorStop(.7, "rgba(0,150,63," + env * .55 + ")"); g.addColorStop(1, "rgba(0,150,63,0)");
+      ctx.strokeStyle = g; ctx.lineWidth = b.w * 7; ctx.globalAlpha = .28;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.lineWidth = b.w; ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ex, ey); ctx.stroke();
+      return true;
+    });
+  }
+  size(); window.addEventListener("resize", size);
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
