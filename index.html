@@ -236,6 +236,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 .authbox .msg.err { color: var(--warn); }
 #q[hidden] { display: none; }
 .authbox .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.accsum { cursor: pointer; font-family: var(--display); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 15px; }
+.accdrop[open] > .accsum { margin-bottom: 10px; }
 .acc { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
 .acc .em { flex: 1 1 200px; word-break: break-all; }
 .overlay { position: fixed; inset: 0; background: rgba(5,6,9,.75); display: flex; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; z-index: 10; }
@@ -360,7 +362,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   var STORED = ["name", "date", "endDate", "call", "start", "end", "venue", "city", "client", "contact", "phone", "crew", "status", "notes"];
   var SYNC = ["name", "venue", "city"];
 
-  var state = { events: [], view: "komend", q: "", status: "alle", type: "alle", cursor: monthStart(new Date()), modal: null, canWrite: true, staff: [], uid: null, ntfyTopic: "", crew: false, mineLoaded: false, accounts: [], profileErr: "", linked: false, off: [], email: "", entered: false };
+  var state = { events: [], view: "komend", q: "", status: "alle", type: "alle", cursor: monthStart(new Date()), modal: null, canWrite: true, staff: [], uid: null, ntfyTopic: "", crew: false, mineLoaded: false, accounts: [], accOpen: false, profileErr: "", linked: false, off: [], email: "", entered: false };
   var db = null, user = null, saving = false;
 
   /* ---------- helpers ---------- */
@@ -686,7 +688,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       var sbox = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Instellingen" },
         h("div", { class: "mhead" }, h("div", null, h("h2", { text: "Instellingen" }), h("div", { class: "sub", text: "Alleen voor beheerders" })),
           h("button", { class: "x", type: "button", "aria-label": "Sluiten", onclick: closeModal }, "×")),
-        notifyPanel(), accountsPanel());
+        notifyPanel());
       root.append(h("div", { class: "overlay", onclick: function (ev) { if (ev.target === ev.currentTarget) closeModal(); } }, sbox)); return;
     }
     if (m.kind === "staff") { root.append(h("div", { class: "overlay", onclick: function (ev) { if (ev.target === ev.currentTarget) closeModal(); } }, staffBox(m))); return; }
@@ -731,10 +733,13 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     return box;
   }
   function accountsPanel() {
-    var box = h("div", { class: "compose", style: "margin-bottom:14px" }, h("h3", { text: "Accounts" }));
     var linked = state.staff.map(function (x) { return x.uid; }).filter(Boolean);
     var pending = state.accounts.filter(function (a) { return a.role !== "admin" && linked.indexOf(a.id) < 0; });
-    if (pending.length) box.append(h("div", { class: "notice" }, "Wacht op koppeling: " + pending.map(function (a) { return a.email; }).join(", ") + ". Open hieronder de juiste persoon en kies bij Account dit e-mailadres."));
+    var box = h("details", { class: "compose accdrop", style: "margin-top:16px" },
+      h("summary", { class: "accsum", text: "Accounts (" + state.accounts.length + ")" + (pending.length ? " · " + pending.length + " wacht op koppeling" : "") }));
+    box.open = !!state.accOpen;
+    box.addEventListener("toggle", function () { state.accOpen = box.open; });
+    if (pending.length) box.append(h("div", { class: "notice" }, "Wacht op koppeling: " + pending.map(function (a) { return a.email; }).join(", ") + ". Open hierboven de juiste persoon en kies bij Account dit e-mailadres."));
     else box.append(h("div", { class: "sub", text: "Er wacht niemand op koppeling. Crew maakt zelf een account op de inlogpagina en verschijnt dan hier." }));
     state.accounts.slice().sort(function (x, y) { return (x.email || "").localeCompare(y.email || ""); }).forEach(function (a) {
       var st = state.staff.filter(function (x) { return x.uid === a.id; })[0];
@@ -1029,7 +1034,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     var pendingAcc = state.accounts.filter(function (a) { return a.role !== "admin" && linkedIds.indexOf(a.id) < 0; });
     if (pendingAcc.length) main.append(h("div", { class: "notice", style: "margin-bottom:14px" }, "Wacht op koppeling: " + pendingAcc.map(function (a) { return a.email; }).join(", ") + ". Open hieronder de juiste persoon en kies bij Account dit e-mailadres."));
     main.append(h("div", { class: "summary", text: all.length + (all.length === 1 ? " persoon" : " personen") + " · " + hw + " met hoogwerkercertificaat" }));
-    main.append(h("div", { class: "people", style: "margin-top:10px" }, list.map(function (s) {
+    var peopleGrid = (h("div", { class: "people", style: "margin-top:10px" }, list.map(function (s) {
       var jobs = state.events.filter(function (e) { return e.endDate >= t && e.status !== "geannuleerd" && (e.crewIds.indexOf(s.id) >= 0 || e.strikeCrewIds.indexOf(s.id) >= 0); }).length;
       return h("button", { class: "person", type: "button", onclick: function () { openStaff(s.id); } },
         h("span", { class: "nm", text: s.name }),
@@ -1043,6 +1048,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
         s.email && h("span", { class: "jobs", text: s.email }),
         h("span", { class: "jobs", text: jobs ? jobs + (jobs === 1 ? " komende klus" : " komende klussen") : "Geen komende klussen" }));
     })));
+    main.append(peopleGrid);
+    main.append(accountsPanel());
   }
   function addDayTo(e) {
     var next = new Date(parse(e.endDate).getTime() + 864e5);
