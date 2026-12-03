@@ -1475,10 +1475,9 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
 /* Achtergrond: af en toe een groene laserstraal die rustig over het scherm zwiept. Heel zacht, zodat het nooit afleidt.
    Sterkte aanpassen: verander INTENSITY (0.05 = bijna onzichtbaar, 0.2 = duidelijk). */
 (function () {
-  var INTENSITY = 0.13;
+  var INTENSITY = 0.18;
   var cv = document.getElementById("bg");
   if (!cv || !cv.getContext) return;
-  try { if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { cv.remove(); return; } } catch (x) {}
   var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = 1, beams = [], nextAt = 1500, last = 0, clock = 0;
   function size() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
