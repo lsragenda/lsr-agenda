@@ -173,19 +173,19 @@ h1 { font-family: var(--display); font-style: italic; font-weight: 700; font-siz
 .ev:focus-visible { outline: 2px solid var(--beam); }
 .ev.cancelled { text-decoration: line-through; opacity: .6; }
 /* Openingsanimatie: een groene laserstraal schiet van links naar rechts, tekent in een lijn de rand van het LSR-logo en verdwijnt rechts. Daarna vervaagt het zwarte scherm en komt de agenda tevoorschijn. */
-#intro { position: fixed; inset: 0; z-index: 200; background: #000; animation: introOut .9s ease-in 2s forwards; }
+#intro { position: fixed; inset: 0; z-index: 200; background: #000; animation: introOut 1.05s ease-in 1.45s forwards; }
 #intro.skip { animation: introOut .5s ease-in forwards; }
 #intro svg { display: block; width: 100%; height: 100%; }
 #intro .ip { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-#intro .ip.glow { stroke: #19d36b; stroke-width: 6; opacity: .35; filter: blur(3px); stroke-dasharray: 1000 3000; stroke-dashoffset: 1000; animation: introDraw 1s cubic-bezier(.35, .0, .45, 1) .1s forwards, introErase 1s cubic-bezier(.35, .0, .45, 1) 1s forwards; }
-#intro .ip.draw { stroke: #19d36b; stroke-width: 1.5; stroke-dasharray: 1000 3000; stroke-dashoffset: 1000; filter: drop-shadow(0 0 2px rgba(25, 211, 107, .9)); animation: introDraw 1s cubic-bezier(.35, .0, .45, 1) .1s forwards, introErase 1s cubic-bezier(.35, .0, .45, 1) 1s forwards; }
-#intro .ip.head { stroke: #eafff2; stroke-width: 2.6; stroke-dasharray: 27 3000; stroke-dashoffset: 27; filter: drop-shadow(0 0 4px #19d36b) drop-shadow(0 0 9px #19d36b); animation: introHead 1s cubic-bezier(.35, .0, .45, 1) .1s forwards; }
+#intro .ip.glow { stroke: #19d36b; stroke-width: 6; opacity: .35; filter: blur(3px); stroke-dasharray: 1000 3000; stroke-dashoffset: 1000; animation: introDraw .75s cubic-bezier(.35, .0, .45, 1) .05s forwards, introErase .75s cubic-bezier(.35, .0, .45, 1) .7s forwards; }
+#intro .ip.draw { stroke: #19d36b; stroke-width: 1.5; stroke-dasharray: 1000 3000; stroke-dashoffset: 1000; filter: drop-shadow(0 0 2px rgba(25, 211, 107, .9)); animation: introDraw .75s cubic-bezier(.35, .0, .45, 1) .05s forwards, introErase .75s cubic-bezier(.35, .0, .45, 1) .7s forwards; }
+#intro .ip.head { stroke: #eafff2; stroke-width: 2.6; stroke-dasharray: 27 3000; stroke-dashoffset: 27; filter: drop-shadow(0 0 4px #19d36b) drop-shadow(0 0 9px #19d36b); animation: introHead .75s cubic-bezier(.35, .0, .45, 1) .05s forwards; }
 /* Daarna volgt de staart dezelfde weg, tot het logo helemaal weg is. */
-#intro .ip.tail { stroke: #eafff2; stroke-width: 2.6; stroke-dasharray: 27 3000; stroke-dashoffset: 0; opacity: 0; filter: drop-shadow(0 0 4px #19d36b) drop-shadow(0 0 9px #19d36b); animation: introTail 1s cubic-bezier(.35, .0, .45, 1) 1s forwards; }
+#intro .ip.tail { stroke: #eafff2; stroke-width: 2.6; stroke-dasharray: 27 3000; stroke-dashoffset: 0; opacity: 0; filter: drop-shadow(0 0 4px #19d36b) drop-shadow(0 0 9px #19d36b); animation: introTail .75s cubic-bezier(.35, .0, .45, 1) .7s forwards; }
 @keyframes introErase { to { stroke-dashoffset: -1000; } }
 @keyframes introTail { from { opacity: 1; stroke-dashoffset: 0; } to { opacity: 1; stroke-dashoffset: -1000; } }
-@keyframes introDraw { to { stroke-dashoffset: 0; } }
-@keyframes introHead { to { stroke-dashoffset: -973; } }
+@keyframes introDraw { to { stroke-dashoffset: -27; } }
+@keyframes introHead { to { stroke-dashoffset: -1000; } }
 @keyframes introOut { to { opacity: 0; visibility: hidden; } }
 #bg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
 .legendrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0; min-height: 40px; }
@@ -1549,7 +1549,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   if (!el) return;
   function done() { if (el.parentNode) el.remove(); }
   el.addEventListener("click", function () { el.classList.add("skip"); setTimeout(done, 550); });
-  setTimeout(done, 3300);
+  setTimeout(done, 2700);
 })();
 </script>
 </body>
