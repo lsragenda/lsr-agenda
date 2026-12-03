@@ -346,7 +346,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   var STORED = ["name", "date", "endDate", "call", "start", "end", "venue", "city", "client", "contact", "phone", "crew", "status", "notes"];
   var SYNC = ["name", "venue", "city"];
 
-  var state = { events: [], view: "komend", q: "", status: "alle", type: "alle", cursor: monthStart(new Date()), modal: null, canWrite: true, staff: [], uid: null, ntfyTopic: "", crew: false, mineLoaded: false, accounts: [], linked: false, off: [], email: "", entered: false };
+  var state = { events: [], view: "komend", q: "", status: "alle", type: "alle", cursor: monthStart(new Date()), modal: null, canWrite: true, staff: [], uid: null, ntfyTopic: "", crew: false, mineLoaded: false, accounts: [], profileErr: "", linked: false, off: [], email: "", entered: false };
   var db = null, user = null, saving = false;
 
   /* ---------- helpers ---------- */
@@ -625,6 +625,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     var stTab = document.querySelector('.seg button[data-view="personeel"]'); if (stTab) stTab.style.display = state.crew ? "none" : "";
     if (state.crew && state.view === "personeel") state.view = "komend";
     if (state.crew) {
+      if (state.profileErr) n.append(h("div", { class: "notice", text: "Technische fout bij het ophalen van je rol: " + state.profileErr }));
       n.append(h("div", { class: "notice" }, h("b", { text: state.linked ? "Jouw agenda" : "Account aangemaakt" }),
         state.linked ? " Hier zie je alleen de klussen waar je op staat. Wijzigen kan niet, alleen je beschikbaarheid doorgeven." : " Je bent ingelogd als " + state.email + ". De eigenaar moet je nog koppelen aan je naam. Zodra dat gebeurd is, zie je hier je klussen."));
       if (state.linked) n.append(crewOffPanel());
@@ -1362,6 +1363,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     state.uid = u.id; state.email = u.email || "";
     document.getElementById("logoutBtn").hidden = false;
     var pr = await sb.from("profiles").select("role").eq("id", u.id).maybeSingle();
+    if (pr.error) state.profileErr = (pr.error.message || "onbekende fout") + (pr.error.code ? " (" + pr.error.code + ")" : "");
     db = makeDb(sb);
     if (pr.data && pr.data.role === "admin") startAdmin(); else startCrew();
   }

@@ -106,3 +106,7 @@ grant execute on function public.respond(uuid, uuid, text) to anon, authenticate
 alter publication supabase_realtime add table public.events;
 alter publication supabase_realtime add table public.staff;
 alter publication supabase_realtime add table public.profiles;
+
+-- Toegang voor de website (nodig bij nieuwe Supabase-projecten)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.events, public.staff, public.profiles to authenticated;
