@@ -280,7 +280,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   </header>
   <div class="toolbar">
     <span class="live" id="live"><i></i><span id="liveText">Verbinden…</span></span>
-    <div class="actions"><button class="btn" id="logoutBtn" type="button" hidden>Uitloggen</button><button class="btn primary" id="addBtn" type="button">New event</button></div>
+    <div class="actions"><button class="btn" id="settingsBtn" type="button" hidden>Instellingen</button><button class="btn" id="logoutBtn" type="button" hidden>Uitloggen</button><button class="btn primary" id="addBtn" type="button">New event</button></div>
   </div>
   <div id="notice"></div>
   <section id="next"></section>
@@ -671,6 +671,13 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     var m = state.modal, root = document.getElementById("modalRoot"); root.textContent = "";
     if (!m) return;
     var e = m.id ? find(m.id) : null;
+    if (m.kind === "settings") {
+      var sbox = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Instellingen" },
+        h("div", { class: "mhead" }, h("div", null, h("h2", { text: "Instellingen" }), h("div", { class: "sub", text: "Alleen voor beheerders" })),
+          h("button", { class: "x", type: "button", "aria-label": "Sluiten", onclick: closeModal }, "×")),
+        notifyPanel(), accountsPanel());
+      root.append(h("div", { class: "overlay", onclick: function (ev) { if (ev.target === ev.currentTarget) closeModal(); } }, sbox)); return;
+    }
     if (m.kind === "staff") { root.append(h("div", { class: "overlay", onclick: function (ev) { if (ev.target === ev.currentTarget) closeModal(); } }, staffBox(m))); return; }
     if (m.mode === "view" && !e) { closeModal(); return; }
     var box = m.mode === "view" ? viewBox(e, m) : formBox(e, m);
@@ -1007,8 +1014,9 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     }
     if (!list.length) { main.append(h("div", { class: "empty" }, h("h3", { text: "Niemand gevonden" }))); return; }
     var hw = all.filter(function (s) { return s.cert; }).length;
-    main.append(notifyPanel());
-    main.append(accountsPanel());
+    var linkedIds = state.staff.map(function (x) { return x.uid; }).filter(Boolean);
+    var pendingAcc = state.accounts.filter(function (a) { return a.role !== "admin" && linkedIds.indexOf(a.id) < 0; });
+    if (pendingAcc.length) main.append(h("div", { class: "notice", style: "margin-bottom:14px" }, "Wacht op koppeling: " + pendingAcc.map(function (a) { return a.email; }).join(", ") + ". Open hieronder de juiste persoon en kies bij Account dit e-mailadres."));
     main.append(h("div", { class: "summary", text: all.length + (all.length === 1 ? " persoon" : " personen") + " · " + hw + " met hoogwerkercertificaat" }));
     main.append(h("div", { class: "people", style: "margin-top:10px" }, list.map(function (s) {
       var jobs = state.events.filter(function (e) { return e.endDate >= t && e.status !== "geannuleerd" && (e.crewIds.indexOf(s.id) >= 0 || e.strikeCrewIds.indexOf(s.id) >= 0); }).length;
@@ -1373,10 +1381,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     var r = await sb.from("profiles").select("id,email,role");
     if (r.error) return;
     state.accounts = r.data || [];
-    if (!state.modal) render();
+    if (!state.modal || state.modal.kind === "settings") render();
   }
   async function startAdmin() {
     state.canWrite = true; state.crew = false;
+    var setBtn = document.getElementById("settingsBtn"); setBtn.hidden = false;
+    setBtn.addEventListener("click", function () { state.modal = { kind: "settings", mode: "view" }; renderModal(); });
     var timer = setTimeout(function () { setLive("off", "Nog geen verbinding"); }, 10000);
     db.collection("events").onSnapshot(function (snap) {
       state.events = snap.docs.map(function (d) { return clean(d.id, d.data()); }).filter(Boolean);
@@ -1387,7 +1397,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       state.staff = snap.docs.map(function (d) { return cleanStaff(d.id, d.data()); }).filter(Boolean);
       if (!state.modal || state.modal.mode === "view") render();
     }, function () {});
-    sb.from("settings").select("key,value").eq("key", "ntfy_topic").maybeSingle().then(function (r) { if (r && r.data && r.data.value) { state.ntfyTopic = r.data.value; if (!state.modal) render(); } });
+    sb.from("settings").select("key,value").eq("key", "ntfy_topic").maybeSingle().then(function (r) { if (r && r.data && r.data.value) { state.ntfyTopic = r.data.value; if (!state.modal || state.modal.kind === "settings") render(); } });
     loadAccounts();
     sb.channel("rt-profiles").on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, function () { loadAccounts(); }).subscribe();
     render();
