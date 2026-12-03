@@ -679,6 +679,39 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   }
   var APP_BASE = location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, "");
   function enc(x) { return encodeURIComponent(x); }
+  function randTopic() {
+    var chars = "abcdefghijklmnopqrstuvwxyz0123456789", a = new Uint8Array(20), out = "lsr-";
+    crypto.getRandomValues(a);
+    for (var i = 0; i < a.length; i++) out += chars[a[i] % chars.length];
+    return out;
+  }
+  async function saveTopic(v) {
+    var r = await sb.from("settings").upsert({ key: "ntfy_topic", value: v });
+    if (r.error) { alert("Opslaan is niet gelukt. Heb je het SQL-stuk voor meldingen al in Supabase uitgevoerd?"); return; }
+    state.ntfyTopic = v; render();
+  }
+  function notifyPanel() {
+    var t = state.ntfyTopic, box = h("div", { class: "compose", style: "margin-bottom:14px" }, h("h3", { text: "Meldingen op je telefoon" }));
+    if (!t) {
+      box.append(h("div", { class: "sub", text: "Krijg een melding als er een nieuw account op koppeling wacht of als iemand een uitnodiging accepteert of afwijst." }),
+        h("div", { class: "actions" }, h("button", { class: "btn primary", type: "button", onclick: function () { saveTopic(randTopic()); } }, "Meldingen aanzetten")));
+      return box;
+    }
+    var copied = h("span", { class: "sub", "aria-live": "polite" });
+    box.append(
+      h("div", { class: "kvline" }, h("span", { text: "1. " }), "Installeer de gratis app ntfy op je telefoon (iPhone of Android)."),
+      h("div", { class: "kvline" }, h("span", { text: "2. " }), "Tik in de app op + en voeg dit onderwerp toe: ", h("b", { text: t })),
+      h("div", { class: "kvline" }, h("span", { text: "3. " }), "Tik op de testknop. Je telefoon moet trillen."),
+      h("div", { class: "actions" },
+        h("a", { class: "btn sm", target: "_blank", rel: "noopener", href: "https://ntfy.sh/" + t + "/publish?title=" + enc("Test") + "&message=" + enc("Meldingen werken") + "&tags=tada" }, "Testmelding sturen"),
+        h("button", { class: "btn sm", type: "button", onclick: function () {
+          try { navigator.clipboard.writeText(t).then(function () { copied.textContent = "Gekopieerd"; }, function () { copied.textContent = "Kopiëren mislukt"; }); } catch (x) { copied.textContent = "Kopiëren mislukt"; }
+        } }, "Kopieer onderwerp"),
+        h("button", { class: "btn sm", type: "button", onclick: function () { saveTopic(randTopic()); } }, "Nieuw onderwerp"),
+        h("button", { class: "btn sm", type: "button", onclick: function () { saveTopic(""); } }, "Uitzetten"), copied),
+      h("div", { class: "sub", text: "Houd het onderwerp privé: wie het kent, kan je berichten sturen of meelezen. De meldingen lopen via ntfy.sh, een gratis openbare dienst, en bevatten namen en klusnamen." }));
+    return box;
+  }
   function accountsPanel() {
     var box = h("div", { class: "compose", style: "margin-bottom:14px" }, h("h3", { text: "Accounts" }));
     var linked = state.staff.map(function (x) { return x.uid; }).filter(Boolean);
@@ -974,6 +1007,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     }
     if (!list.length) { main.append(h("div", { class: "empty" }, h("h3", { text: "Niemand gevonden" }))); return; }
     var hw = all.filter(function (s) { return s.cert; }).length;
+    main.append(notifyPanel());
     main.append(accountsPanel());
     main.append(h("div", { class: "summary", text: all.length + (all.length === 1 ? " persoon" : " personen") + " · " + hw + " met hoogwerkercertificaat" }));
     main.append(h("div", { class: "people", style: "margin-top:10px" }, list.map(function (s) {
@@ -1353,6 +1387,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       state.staff = snap.docs.map(function (d) { return cleanStaff(d.id, d.data()); }).filter(Boolean);
       if (!state.modal || state.modal.mode === "view") render();
     }, function () {});
+    sb.from("settings").select("key,value").eq("key", "ntfy_topic").maybeSingle().then(function (r) { if (r && r.data && r.data.value) { state.ntfyTopic = r.data.value; if (!state.modal) render(); } });
     loadAccounts();
     sb.channel("rt-profiles").on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, function () { loadAccounts(); }).subscribe();
     render();
