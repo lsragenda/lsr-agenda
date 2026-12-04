@@ -1215,6 +1215,23 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
           else { ctl.removeAttribute("aria-invalid"); ctl.value = kind === "date" ? (p ? dmy(p) : "") : p; }
         });
       }
+      if (key === "venue") {
+        /* eerder gebruikte locaties als suggestie; kies je er een, dan wordt plaats/adres automatisch ingevuld */
+        var known = {}, names = [];
+        state.events.slice().sort(function (x, y) { return x.date < y.date ? 1 : -1; }).forEach(function (x) {
+          var k = (x.venue || "").trim().toLowerCase(); if (!k) return;
+          if (!known[k]) { known[k] = { venue: x.venue.trim(), city: "" }; names.push(known[k].venue); }
+          if (!known[k].city && x.city) known[k].city = x.city;
+        });
+        var dl = h("datalist", { id: "venue-list" }, names.map(function (n) { return h("option", { value: n }); }));
+        ctl.setAttribute("list", "venue-list");
+        var fillCity = function () {
+          var hit = known[ctl.value.trim().toLowerCase()], c = inputs.city;
+          if (hit && c && !c.value.trim() && hit.city) { c.value = hit.city; }
+        };
+        ctl.addEventListener("change", fillCity); ctl.addEventListener("blur", fillCity);
+        form.append(dl);
+      }
       inputs[key] = ctl;
       form.append(h("label", { class: f.full ? "full" : "", for: id }, label, ctl));
     });
