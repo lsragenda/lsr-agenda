@@ -478,7 +478,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   function cleanStaff(id, d) {
     if (!d) return null;
     var lv = function (k, old) { var x = d[k]; if (x === "nieuw" || x === "ervaren") return x; return old === true ? (d.level === "nieuw" ? "nieuw" : "ervaren") : ""; };
-    return { id: id, name: str(d.name, 80) || "Zonder naam", cert: d.cert === true, email: str(d.email, 120), buildLevel: lv("buildLevel", d.build), showLevel: lv("showLevel", d.show), uid: str(d.uid, 120), off: Array.isArray(d.off) ? d.off.filter(function (x) { return typeof x === "string" && DATE_RE.test(x); }).slice(0, 400).sort() : [] };
+    return { id: id, name: str(d.name, 80) || "Zonder naam", cert: d.cert === true, email: str(d.email, 120), phone: str(d.phone, 40), buildLevel: lv("buildLevel", d.build), showLevel: lv("showLevel", d.show), uid: str(d.uid, 120), off: Array.isArray(d.off) ? d.off.filter(function (x) { return typeof x === "string" && DATE_RE.test(x); }).slice(0, 400).sort() : [] };
   }
   function staffById(id) { return state.staff.filter(function (s) { return s.id === id; })[0]; }
   function staffSorted() { return state.staff.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "nl"); }); }
@@ -854,7 +854,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     } catch (x) {}
     return url.length;
   }
-  function composePanel(e, s, m) {
+  function mailPanel(e, s, m) {
     var mail = inviteMail(e, s), html = inviteHtml(e, s, mail);
     var msg = h("span", { class: "sub", "aria-live": "polite" });
     var preview = h("div", { class: "mailpreview" }); preview.innerHTML = html;
@@ -889,6 +889,40 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       h("details", null, h("summary", { class: "sub", text: "Other ways to send" }),
         h("div", { class: "sub", style: "margin:8px 0", text: "A mail link can only carry plain text, so the formatted email always has to be pasted. If you prefer a ready-made plain text email without buttons, use this one." }),
         ta, h("div", { class: "actions", style: "margin-top:8px" }, plain, manual)));
+  }
+  /* WhatsApp: een wa.me-link opent WhatsApp met het bericht al klaar. Jij tikt alleen nog op verzenden. */
+  function waNumber(raw) {
+    var t = String(raw || "").trim(), d = t.replace(/\D/g, "");
+    if (!d) return "";
+    if (t.charAt(0) === "+") return d;
+    if (d.indexOf("00") === 0) return d.slice(2);
+    if (d.charAt(0) === "0") return "31" + d.slice(1);
+    return d;
+  }
+  function inviteWhatsApp(e, s) {
+    var T = TYPES[e.type], m = inviteMail(e, s);
+    var lines = ["Hoi " + s.name + "! 👋", "Kun je erbij zijn bij deze klus?", "", "*" + T.label.toUpperCase() + ": " + e.name + "*", rangeLabel(e)];
+    var loc = [e.venue, e.city].filter(Boolean).join(", ");
+    if (loc) lines.push("📍 " + loc);
+    if (inviteTimes(e)) lines.push("🕒 Show: " + inviteTimes(e));
+    lines.push("", "✅ Ik ben erbij:", m.accept, "", "❌ Ik kan niet:", m.decline, "", "Tik op één van de twee, meer hoef je niet te doen.");
+    return lines.join("\n");
+  }
+  function composePanel(e, s, m) {
+    var text = inviteWhatsApp(e, s), num = waNumber(s.phone);
+    var url = "https://wa.me/" + num + "?text=" + enc(text);
+    var msg = h("span", { class: "sub", "aria-live": "polite" });
+    function invited() { if (!e.responses[s.id]) setResponse(e, s.id, "invited"); }
+    var send = h("a", { class: "btn primary", href: url, target: "_blank", rel: "noopener", onclick: function () { invited(); msg.textContent = "WhatsApp geopend. Tik op verzenden om de uitnodiging te sturen."; } }, "Send via WhatsApp");
+    var copy = h("button", { class: "btn", type: "button", onclick: function () {
+      try { navigator.clipboard.writeText(text).then(function () { msg.textContent = "Bericht gekopieerd"; }, function () { msg.textContent = "Kopiëren mislukt"; }); } catch (x) { msg.textContent = "Kopiëren mislukt"; }
+    } }, "Bericht kopiëren");
+    var pre = h("div", { class: "mailpreview", style: "white-space:pre-wrap;word-break:break-word" }); pre.textContent = text;
+    return h("div", { class: "compose" },
+      h("div", { class: "kvline" }, h("span", { text: "Naar: " }), num ? s.name + " (+" + num + ")" : "Nog geen telefoonnummer. Voeg er een toe bij Staff, of kies zelf in WhatsApp een contact."),
+      pre,
+      h("div", { class: "actions" }, send, copy, msg),
+      h("details", null, h("summary", { class: "sub", text: "Liever per mail versturen" }), mailPanel(e, s, m)));
   }
   function crewSection(e, m) {
     var rows = e.crewIds.map(function (id) { return [id, false]; }).concat(e.strikeCrewIds.map(function (id) { return [id, true]; })).filter(function (x) { return staffById(x[0]); });
@@ -960,9 +994,10 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   function staffBox(m) {
     var s = m.id ? staffById(m.id) : null;
     if (m.id && !s) { closeModal(); return h("div"); }
-    var v = s || { name: "", email: "", cert: false, buildLevel: "", showLevel: "", uid: "", off: [] };
+    var v = s || { name: "", email: "", phone: "", cert: false, buildLevel: "", showLevel: "", uid: "", off: [] };
     var name = h("input", { class: "field", id: "p-name", type: "text", maxlength: 80, autocomplete: "off" }); name.value = v.name;
     var email = h("input", { class: "field", id: "p-email", type: "email", maxlength: 120, autocomplete: "off", placeholder: "naam@voorbeeld.nl" }); email.value = v.email || "";
+    var phone = h("input", { class: "field", id: "p-phone", type: "tel", maxlength: 30, autocomplete: "off", placeholder: "06 12345678" }); phone.value = v.phone || "";
     var cert = h("input", { type: "checkbox", id: "p-cert", checked: v.cert });
     function levelGroup(key, title, cur) {
       var radios = {};
@@ -1007,7 +1042,8 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     var save = h("button", { class: "btn primary", type: "submit" }, s ? "Opslaan" : "Toevoegen");
     var form = h("form", { class: "form", novalidate: true },
       h("label", { class: "full", for: "p-name" }, "Naam", name),
-      h("label", { class: "full", for: "p-email" }, "Email (voor uitnodigingen, optioneel)", email),
+      h("label", { class: "full", for: "p-email" }, "Email (optioneel)", email),
+      h("label", { class: "full", for: "p-phone" }, "Telefoon voor WhatsApp-uitnodigingen (optioneel)", phone),
       h("label", { class: "check full", for: "p-cert" }, cert, "In bezit van hoogwerkercertificaat"),
       h("div", { class: "hint", text: "Geef per onderdeel aan hoe ervaren iemand is. Een goede operator hoeft geen ervaren bouwer te zijn, en andersom." }),
       buildG, showG,
@@ -1031,7 +1067,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       if (em && !/^\S+@\S+\.\S+$/.test(em)) { err.textContent = "Dat e-mailadres klopt niet."; email.focus(); return; }
       if (!db || saving) return;
       saving = true; save.disabled = true; err.textContent = "";
-      var data = { name: nm, email: em, cert: cert.checked, buildLevel: buildG.get(), showLevel: showG.get(), uid: uidIn.value, off: off };
+      var data = { name: nm, email: em, phone: phone.value.trim(), cert: cert.checked, buildLevel: buildG.get(), showLevel: showG.get(), uid: uidIn.value, off: off };
       var p;
       if (s) p = db.doc("staff/" + s.id).update(data);
       else { data.createdAt = new Date().toISOString(); p = db.collection("staff").doc().set(data); }
