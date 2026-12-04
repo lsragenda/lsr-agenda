@@ -802,6 +802,13 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
   var TYPE_COLOR = { show: "#00963f", opbouw: "#4cc9f0", instellen: "#a78bfa", afbouw: "#ff9f43" };
   /* Alleen bij een show komen de show-tijden (van/tot) in de uitnodiging; bij opbouw, instellen en afbouw staan er geen tijden in. */
   function inviteTimes(e) { return e.type === "show" ? timeText(e) : ""; }
+  /* Korte uitnodigingslink: beide id's samen als base64url (43 tekens) */
+  function inviteLink(e, s) {
+    var hex = (e.id + s.id).replace(/-/g, ""), bin = "";
+    if (!/^[0-9a-f]{64}$/i.test(hex)) return APP_BASE + "uitnodiging.html?e=" + enc(e.id) + "&s=" + enc(s.id);
+    for (var i = 0; i < 64; i += 2) bin += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+    return APP_BASE + "uitnodiging.html?i=" + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
   function inviteMail(e, s) {
     var T = TYPES[e.type], d = dmy(e.date), acc = "", dec = "";
     var subject = "Uitnodiging: " + T.label + " " + e.name + " (" + d + ")";
@@ -905,7 +912,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     var loc = [e.venue, e.city].filter(Boolean).join(", ");
     if (loc) lines.push("📍 " + loc);
     if (inviteTimes(e)) lines.push("🕒 Show: " + inviteTimes(e));
-    lines.push("", "✅ Ik ben erbij:", m.accept, "", "❌ Ik kan niet:", m.decline, "", "Tik op één van de twee, meer hoef je niet te doen.");
+    lines.push("", "👉 Tik hier om te reageren (accepteren of afwijzen):", inviteLink(e, s));
     return lines.join("\n");
   }
   function composePanel(e, s, m) {

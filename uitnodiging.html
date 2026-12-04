@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uitnodiging · Laser Show Rent</title>
+<meta property="og:title" content="Uitnodiging · Laser Show Rent">
+<meta property="og:description" content="Open om je beschikbaarheid door te geven: één tik op Accept of Decline.">
+<meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#f2f4f3;font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:460px;background:#0b0d0c;border:1px solid #1c211f;border-top:4px solid #00963f;padding:30px 26px;text-align:center;animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+img{max-width:170px;height:auto;margin-bottom:20px}
+.hi{margin:0 0 4px;color:#c4cac7;font-size:16px}
+h1{margin:0 0 4px;font-size:26px;line-height:1.2}
+.tp{display:inline-block;margin:10px 0 14px;padding:3px 10px;border:1px solid #00963f;color:#00963f;font-size:12px;letter-spacing:2px;font-weight:bold}
+.det{margin:0 0 22px;padding:0;list-style:none;text-align:left;border-top:1px solid #1c211f}
+.det li{display:flex;gap:14px;padding:11px 2px;border-bottom:1px solid #1c211f;font-size:16px}
+.det b{flex:0 0 78px;color:#7d8682;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:normal;padding-top:3px}
+.det span{flex:1;font-weight:bold}
+.q{margin:0 0 12px;color:#c4cac7;font-size:15px}
+.btns{display:flex;gap:12px}
+button{flex:1;padding:16px 8px;font:bold 16px Arial,sans-serif;letter-spacing:1.5px;cursor:pointer;border:2px solid #00963f;transition:transform .15s,background .15s,box-shadow .15s}
+button:active{transform:scale(.97)}
+.yes{background:#00963f;color:#fff}.yes:hover{box-shadow:0 0 18px rgba(0,150,63,.55)}
+.no{background:transparent;color:#c4cac7;border-color:#3a423f}.no:hover{background:#151918;border-color:#6b7370}
+button[disabled]{opacity:.5;cursor:default}
+.done{display:none}
+.done .ic{width:64px;height:64px;margin:0 auto 14px;border:3px solid #00963f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;color:#00963f}
+.done.no2 .ic{border-color:#6b7370;color:#6b7370}
+.done p{margin:6px 0;color:#c4cac7;font-size:16px;line-height:1.5}
+.change{margin-top:16px;background:none;border:0;color:#7d8682;font:14px Arial,sans-serif;text-decoration:underline;cursor:pointer;letter-spacing:0;padding:6px;flex:none}
+.err{color:#c4cac7}
+</style></head><body>
+<div class="card">
+<img alt="Laser Show Rent" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOgAAABdCAYAAACvriq+AAAQy0lEQVR42u1dXWsjRxY9cTe0cIMaWozABg0xJDAhhl3IW14CeUr+YH7F/oOFXdiHwC4ENpAhAzbYrEAGGQkkaKOGFuxD30InhaRI6tvlUrsKhGc8HktddU/d73M/w0/fweGKAKzhdr3Ge4YVzkJlxYq/6xLANYAhgL4cRCT/1qM/rwFU8udE6RkqAKV8XZMwmPcbA/hE/6cP4IN81uSVz6Ck/Th2rQGsGr5/T75WWz7HrjMs5TUFcG/t6whATmdjni+1zsp8P/HgDF4bg7wnkH190gToJYCvROg/B5DJ7452CFUk/57s+bljBNwIKoM/lu8tRXAW8hoA+ALANwBuXllASg8AGlsXRbxD8zHAChGiR/n7WED5pcjAFQG6sM66os8dK5z/uYOT97SUrw8AfgYw1wJoJgL/FwC3clgJHfa22zmVQ0waXBTm5llZN5ARtEKEJxKB+gjga/ms3wtQM2VL4ti1amD2VZbVcIrJaYNmm3WVyHmBNOcTgF8ATOTvt/L6VoB6ST8P+v/xnovgLZr8fNlO5fWL7K8aQG9Ec94KAAaebMCCTIaBaNIbEaBbMXFfe6VnKFi5AOxBvvZkL29kXz8EAJ6MozsBZx8ALhSFbADgnUfgNJo9tbRqJsI0DPLQyDQr5QKci+ZNRKjyAM5GKyF5VQNoX14DTx+6klspJyEKq5nvXMhrJpdgKpde2Ntmayl7+qgF0L4cTuapuTanh87EHEuDHDRaBphL8Z3eo47gjygqHNZpLtlvqCPjYy2AXovAJx5G4xbif85CWF99X5/k64qsknDxNVtTAebEfONCyf9MG0Zj29Se5rUvohwWjoo6P1H0NqYob7j4mlsmcwDPmgB9R1rUx5veCFIit/x1CBA1WmvZ17EIUyZ72g8atHGcZC6y+rsmQD+gTq3knmrQe3G4r+Szfgt/g1k4kyijKU54EL/zCwFp8D+ba8855Y4bA/RStJGvGtQEM0wFkQlmhNXspi9FkNYEzqBBm8vqQuR1rQVQrgbqefjApfVZL4McQCvFwjW2SdCeqvsKLYD2PI7gmhuppCR6uOF1/PoCm+KExOMU27nt61IboBy97XkqSKUIkHmFhcaJ9ELMsJ64DiHFApV4yVS+qgE0pyIFeJhTWsoDp6JBA0D1UlcrSq8E60RvX2daAE2oxC/xMFdnOgMW2JQh9oMcNFoz1GmruWjRTC7pcPHpyOsEwIsWQHMR+szT9MozdbMEDapn3k7Jt78M+6q2r3PbvNUA6DtPi6NNuLrApqtlGMwwNT9pKXs6CAEiNcvEWHxqAPU5/2lu+oIoWNIgSGgaFZ+KZTKVizl0r+isZ7n8nrQAyvxDqYeJdBOyvkddQRS0p55VYm77kVhQwbzVa+iAFkBNcMDH8HpJZVMLAWcww3QEaW5ZJtdhX1UbOtQAmlP0LvbQFFtaAaI8dFo0Xi+yry9y5rlYJwGgen69GkBTiozCQxO3IDa5NLRCqVZmFdT/OQj7qmKZLCigqQrQ1FOAGpDmVIoWeHLQOFdnQNojNyfsa/PGg6INH3ToaYDAUJwYk2EQcnWqvlKBuu46D321KtrzDnXr3osWQC/F97jy8IBWqHsUJ3I79ahJOyw0Kpt8EEGq5LIbBYA2XmPUHLi/QnH0w9Dj8q4lNnk6WOWIri6IkswWm6A52sIq/ppUMRG9NzPx26zvhsjKUMf0HV56xj9Lid0eVqdS3OD5e1QsYKYeuHKJltjQx6gBdGTN6fBNg/LBpdSz2tb6H5UVLsgMXFoAjSxgRrt6AHEajypO5Lfl8Rtr8uFjCgQ+Ckgn8vMu6ppXqCcB/FeEmIN9ht1+1RBIscWu36Po9Jci63HLz7h3MkB8ov/Z9zQ4sKQbN3aUp31CPZjJdCI8E1ArSwiSLfM4Frv8jyM1YJPRA/Zwq4gutr48473s75WDSw9i+v0M4N8CxowuXVPVVCrJYUTyco2aJcKc2/uWg26l9nSzzNMChYoCRA+OKp2Y6OkfREXJedhkiykbK8xVwR52wviE3xFbgC8tM3NtNR607fN+FHD+U4Q5o89lTNN9e1gduBcrumwimjrQ1LI5RJksd6VXTgVon/zP1NM8nYk23joAaEx78j013M5pKFJE5mJsaSooUIBWDRn67OFNEWl50ACqT1Sk0vbYRjPh61H+nKAmfLsmE3dCAatEYTpcj8YnjhxkKWbkDqkBNKcDSj2taZxaqaC2i7nNNLcXi2ZltScYVFmzYqKGowNjpcBWZX3GOeo0QCr7GolvdtWyi8PJ+xsxOX+UvU6JVRANZbGyxj8mNMJi2OIzFmJtTcnSUgFo5rEPOrduJNMOlzoY0JTRxq8s7RhbWqmy9j/1zE1gwTVa6lkENiLtkjroj5xiM9LyWwB/xR/pXnGm+e0FNWg/t2XiwlOAjukGHDrmSjr3ljbWyD2LtW9F4Lx20NZmgmy5vO+XWy5GnPnojOmf/eDFiQGizGPKiAWZtqFAAY1ZG0sKEqU0Ic6FeWvGWo7QraL8JfXWqgE0ouCQjy1mT8TKHUbhQXWYj2kx6zk4f2ZXvxZ/N+9g294EewoUTgFo7jF7W0kBooRu+lB/2xwsY2JGTB2k2Obkfybo3rDlksz4p0N9jkPW+4YhbThqhQpDeqHGSjElQTLph6sW/foV/sgamHaQc5fz9dDUoAn8na1ZUdLX51Y4nFGwKKZql4pSbAMHvtkMmzrqLmrQaheDQlMfNPW4/29Bt1IY0guVKWY9Sr24qCBbkHYxhOg3Hes55R5QVYAOPaYOmVIO0kT+ggZtrs1mVO6WO+AgWlKwb9hB7ckUJzNNgJrq/hsPBX+KTSF3j/ykECBq3ld7L/vL+cg2NctM3vdOgHnTsYu2kGe7O7TO9+KIFjMT7u55CFAjRBEN8wlUHM002YQ6Robkg7bpm5kmA1Nh9Q7dY1B4ktdaE6A++54F1ZKGWZW6+7omt6HnoDdytaXdrWt7Wh7T4HBxAklY4uHYcEO6NPR0mNM5CtILgdQMP05a1tovIryDjk5MW5IWVQVoRhsWe8igYErRMjJxw2peOrkQUOYOzn5K5ZouSgpf49KbUZBIDaC55z2gprA6VBBBlaTaFCpcU8dO0vI5LqjHdtDBEr8plTGqAfSKaCtTD0PWhsUgpV7VMAe0mfacUZnfO2pejlsG6JI0dtcu2rnFtKEG0Bs5oEtPxzxMiVQqDxy4KntaUE2si8YDLiBnNyXt0KW3OLT+9liAZg5KvJrMYDF+yxUJUkix6HDlpHT+fQdpnQdr7mzcsdGN80M6WI4B6CWZOH1Px+HNKVc39PAiOdd2qAXVw7apzQpiQ+SpaXnHrJL5IRxExwLUCPwA/uWkCqt3MCd/OaxmvtKMOlgGLReoFPSepefE6BoULmtNgA4oBwYPu1eM0x0RSVgoUmjmK82JXT5x0Lq3sOZjpg5YA19j2t7WEfdNARpRyNvHQEZBgYwsBIfU+mq53K7t6D3TpSYUie91qL3MPN+DNkATjylOuFcRdLhhNa+HLYg4LG354ivIBOxRUUwXo+JLbYDGFtmybz11pcV4HlrMmu+rqSIyNJttD3cq6X0h7tSgg3NVi1P+8yFBor6H5saCekAv5dZdiAlRWaVj5wAK+6XBON+EUPlJ9vUa7faAFth0zfQcce7a4NHkE7a/N0HdsveIAxkUjuEkylEXKYw8DWTco478mVmVDwD+js1wH9as0ZbomaZVsG4IzvWWUYAV5SBdCa0Z8TBBTRZ9iw1BNFoaf/BRLoQhapLqtuVtIu83ow6oWAGcCZ1bSYGviezpgzZAP3icVzSUEfdk3/9H/p7vaDurtjx31HB4kdY8UViuRExFIiO5KL9u+SwKSgWU1I+ZOmINNM85aNnyMo3o40NZDQ7EUWq5X4aRwgzzUtegfQ/by0CBi5x4iH61eJNSa8xCtUODxgeYkusdGnetMPJuvWWGC2tWQ9/yA+o5pF8B+LwlIeZexcxRP+aS+kBNaiVyULv9AOBvlEPXGGAV02AnnqxWNJGV+IASPx/zUYYf50cA/7IGvKZEGhbThlVbwNZ0+FClcLjrPb+3h3pwkB0cW1mA1mR0n8v+XjoY3VhQPjt10NIWkWwwCbfWGSYkZ4lFZKcK0D5VdPQ8BejnsuG3Vkpo1ySx0hpQC2uy9DEDb/lgKkUzqdqiVXmo7HXLXK1zKrcbOMp/FlQU0Tbv8nvqG74hs7NU8EFTOj9TvviIejL5vTZAfR+dMKAytL4FTjsttN4xcUwrWLRWnPDMOV6m/hg4iN5OqBWq74CDaE41v2Y2p4uMwYj867Lh+Me1VTPAASLTmTMTf7fUBChHD31dN0THgQMoW8LaD9BnMcdyupzTFjX2xGKtzxwphJjSh+uWnrGiKd2/NdHQ8RmOGeRgUVi6eeWxo37MucXGmLxCqWav5UuAYyAnr4s9Pl4WNA/eUgeL6cccivnX5vkviKC6cpTSgePiE1Pw8UkboFFgZn9z2nNJlVku+jHnNCRpQAoh6xh7/OTUEr99AB12cKJUWId1+5cOAkQV+bwLbJgwso5dehOyElQByhxEYb0dBoWlFcFPHczHHHeQYpOHIy3a8EFzxwXLYcELMmXmo20z/10RXU1BjfZJh0Y3JqgjxGXTX3axpf8z97SDJaz2m7QTB/2fJdWqVg44j/CKteIrbYD2HZAUh+VvX21FWhQtNwgUVO+bdUghrIhj6VEboJnnc0DDaqeCaI46ej9yELCZU8Q4RV2yOeqQBi0ojTTWBuiIDimYuN1fE9SVLhPU6Y5vUAcJ29Qu9yK8BeqWxm+wqafuwlrLBfSg8csudsxhCdw+eDMFCo/y9Qp1MXnugKB6JhaaybnGHc0rqwI0Eq2ZBGb2NzfmoRDLKXEgvDzSMO5wVFwdoCmBMwqyi7fEIF9uaRpvs4NlRtVqUUcHT720AdDUwSGF5cea0kSxQqynS0fVNWN0c9ByYZFwqwL0mnryAkDxJhjk58QtnLdcgz23RjxkHSyIMZQq0zYA+s7zJu2woBppLCglMMSmJjZtWbvwhXDVMQ5cExz61AZAB2E6Nd5a9VBBZ29A2qZ2WZBvNuyYBjX+5/TYEYOHAtRXFr+w2hGmZ0ubtW09zajNbEAAffMTzA4B6IhK/IL/iTeR/5wSo3vbBfLmQphTi1neMYDOqG0PbQA0DTlQvKUOFtPu5aJ7iQvyM2pp6xJAn6HQ/7kLoCmZuFWQ3877n3zbXzlIeZSWz5t2bMR9Rb7nTBugyRbax7C6u2akQWNHhNELSt4POzhikHO8z1BuLi2Jfd3crpHlj6y2sLBXBzLUh4XWp3P1tlCKFNTf2bPIrMbymqLuJlnv4c6Zyflmexj1e9Z727NKnmlgUW/HKI6u+PTQBignWJ9IiyY0W6Ky5pisd5Auh+XetDIE1xnd5i8EuD75fTMAd6jzdIbt/IkY/TIyPVcUmQQ2rHuFRQaeWMz4BXHPGpP6Tl6P8nmMQC9oJsw5LkMXuqQgWCsANW1HK4rmprTBPOynshjaQ+0uXrXgABY5d0Hd/DEF/8wM1Y9y1rDOPhGw9smyKohtPiMqj9WOS5oBaoC+QD3cakwBqjsAP1OpYXXmAH0A8LtG/6e9PsNP34EmG6dbpmzFW0YktDlrM6zjQbrtbKotYw1LGk1gC1rfOv9tA6ds92a9RQZ4kJD52eWW97wS4a7OGKAxWZmTNsx2Nk1foFSBHxbOkUPnWTvA8SeLXaqwdqz/A4yTlab9YJvrAAAAAElFTkSuQmCC">
+<div id="ask">
+  <p class="hi" id="hi"></p>
+  <h1 id="nm">Even geduld…</h1>
+  <span class="tp" id="tp" style="display:none"></span>
+  <ul class="det" id="det" style="display:none"></ul>
+  <p class="q" id="q" style="display:none">Kun je erbij zijn?</p>
+  <div class="btns" id="btns" style="display:none">
+    <button class="yes" id="yes" type="button">ACCEPT</button>
+    <button class="no" id="no" type="button">DECLINE</button>
+  </div>
+</div>
+<div class="done" id="done">
+  <div class="ic" id="ic">✓</div>
+  <h1 id="dt">Bedankt voor uw antwoord</h1>
+  <p id="dp"></p>
+  <button class="change" id="chg" type="button">Antwoord wijzigen</button>
+</div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var q=new URLSearchParams(location.search), e=q.get("e"), s=q.get("s");
+  /* korte link: i = base64url van de twee id's (16 + 16 bytes) */
+  var i=q.get("i");
+  if(i){ try{
+    var b=atob(i.replace(/-/g,"+").replace(/_/g,"/")), hx="";
+    for(var k=0;k<b.length;k++) hx+=("0"+b.charCodeAt(k).toString(16)).slice(-2);
+    var u=function(x){return x.slice(0,8)+"-"+x.slice(8,12)+"-"+x.slice(12,16)+"-"+x.slice(16,20)+"-"+x.slice(20)};
+    e=u(hx.slice(0,32)); s=u(hx.slice(32,64));
+  }catch(x){ e=s=null; } }
+  var cfg=window.LSR_CONFIG||{}, sb=null, info=null;
+  function fail(){ $("nm").textContent="Deze link werkt niet meer"; $("nm").className="err"; $("hi").textContent="Stuur een berichtje naar Laser Show Rent."; $("det").style.display="none"; $("btns").style.display="none"; $("q").style.display="none"; $("tp").style.display="none"; }
+  if(!e||!s||!cfg.url||!window.supabase){ fail(); return; }
+  sb=window.supabase.createClient(cfg.url,cfg.key);
+  var dmy=function(d){var p=(d||"").split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:""};
+  function dateText(d){ if(!d.date) return ""; if(!d.endDate||d.endDate===d.date){ try{ var w=new Date(d.date+"T12:00:00").toLocaleDateString("nl-NL",{weekday:"long"}); return w+" "+dmy(d.date);}catch(x){} return dmy(d.date);} return dmy(d.date)+" t/m "+dmy(d.endDate); }
+  function show(d){
+    info=d;
+    $("hi").textContent=d.who?"Hoi "+d.who+", je bent uitgenodigd voor":"Je bent uitgenodigd voor";
+    $("nm").textContent=d.name||"een klus";
+    var type=d.strike?"AFBOUW":({show:"SHOW",opbouw:"OPBOUW",instellen:"INSTELLEN"}[d.type]||"");
+    if(type){ $("tp").textContent=type; $("tp").style.display="inline-block"; }
+    var rows=[["Datum",dateText(d)],["Locatie",[d.venue,d.city].filter(Boolean).join(", ")]];
+    if(d.type==="show"&&!d.strike&&(d.start||d.end)) rows.push(["Show",d.start?d.start+(d.end?"–"+d.end:""):"tot "+d.end]);
+    var ul=$("det"); ul.textContent="";
+    rows.filter(function(r){return r[1]}).forEach(function(r){ var li=document.createElement("li"),b=document.createElement("b"),sp=document.createElement("span"); b.textContent=r[0]; sp.textContent=r[1]; li.appendChild(b); li.appendChild(sp); ul.appendChild(li); });
+    if(ul.children.length) ul.style.display="block";
+    $("q").style.display="block"; $("btns").style.display="flex";
+  }
+  function done(ans,d){
+    $("ask").style.display="none"; var dn=$("done"); dn.style.display="block"; dn.className="done"+(ans==="accepted"?"":" no2");
+    $("ic").textContent=ans==="accepted"?"✓":"✕";
+    $("dt").textContent="Bedankt voor uw antwoord";
+    var nm=(d&&d.name)||(info&&info.name)||"", dt=dmy((d&&d.date)||(info&&info.date));
+    $("dp").textContent=(nm?nm+(dt?" · "+dt:"")+". ":"")+(ans==="accepted"?"We hebben genoteerd dat je erbij bent.":"We hebben genoteerd dat je niet kunt.");
+  }
+  function send(ans){
+    $("yes").disabled=$("no").disabled=true;
+    sb.rpc("respond",{p_event:e,p_staff:s,p_answer:ans}).then(function(x){
+      var d=x.data; $("yes").disabled=$("no").disabled=false;
+      if(x.error||!d||!d.ok){ fail(); return; }
+      done(ans,d);
+    },function(){ $("yes").disabled=$("no").disabled=false; fail(); });
+  }
+  $("yes").onclick=function(){send("accepted")};
+  $("no").onclick=function(){send("declined")};
+  $("chg").onclick=function(){ $("done").style.display="none"; $("ask").style.display="block"; };
+  /* gegevens ophalen. Lukt dat niet (SQL nog niet bijgewerkt), dan blijven de knoppen gewoon werken. */
+  sb.rpc("invite_info",{p_event:e,p_staff:s}).then(function(x){
+    var d=x.data;
+    if(!x.error&&d&&d.ok){ show(d); if(d.answer==="accepted"||d.answer==="declined") done(d.answer,d); }
+    else if(!x.error&&d&&d.ok===false){ fail(); }
+    else { $("hi").textContent="Je bent uitgenodigd voor een klus"; $("nm").textContent="Laser Show Rent"; $("q").style.display="block"; $("btns").style.display="flex"; }
+  },function(){ $("nm").textContent="Laser Show Rent"; $("q").style.display="block"; $("btns").style.display="flex"; });
+})();
+</script></body></html>
