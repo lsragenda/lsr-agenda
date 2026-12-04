@@ -323,7 +323,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       <button type="button" data-view="kalender" aria-pressed="false">Calendar</button>
       <button type="button" data-view="afgelopen" aria-pressed="false">Past</button>
       <button type="button" data-view="beschikbaar" aria-pressed="false" style="display:none">Availability</button>
-      <button type="button" data-view="personeel" aria-pressed="false">Staff</button>
+      <button type="button" data-view="personeel" aria-pressed="false">Crew</button>
     </div>
     <input class="field grow" id="q" type="search" placeholder="Zoek op event, locatie, klant of crew" aria-label="Zoeken">
     <select class="field" id="typeFilter" aria-label="Onderdeel">
@@ -889,7 +889,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     var plain = h("button", { class: "btn sm", type: "button", onclick: function () { openMailApp(s.email || "", mail.subject, ta.value); invited(); } }, "Open mail app with plain text");
     var manual = h("button", { class: "btn sm", type: "button", onclick: function () { openMailApp(s.email || "", mail.subject, ""); } }, "Open mail app");
     return h("div", { class: "compose" },
-      h("div", { class: "kvline" }, h("span", { text: "To: " }), s.email || "No email address yet. Add one in the Staff tab."),
+      h("div", { class: "kvline" }, h("span", { text: "To: " }), s.email || "No email address yet. Add one in the Crew tab."),
       h("div", { class: "kvline" }, h("span", { text: "Subject: " }), mail.subject),
       preview,
       h("div", { class: "actions" }, send, copySubj, msg),
@@ -926,7 +926,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
     } }, "Bericht kopiëren");
     var pre = h("div", { class: "mailpreview", style: "white-space:pre-wrap;word-break:break-word" }); pre.textContent = text;
     return h("div", { class: "compose" },
-      h("div", { class: "kvline" }, h("span", { text: "Naar: " }), num ? s.name + " (+" + num + ")" : "Nog geen telefoonnummer. Voeg er een toe bij Staff, of kies zelf in WhatsApp een contact."),
+      h("div", { class: "kvline" }, h("span", { text: "Naar: " }), num ? s.name + " (+" + num + ")" : "Nog geen telefoonnummer. Voeg er een toe bij Crew, of kies zelf in WhatsApp een contact."),
       pre,
       h("div", { class: "actions" }, send, copy, msg),
       h("details", null, h("summary", { class: "sub", text: "Liever per mail versturen" }), mailPanel(e, s, m)));
