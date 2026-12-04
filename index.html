@@ -106,6 +106,9 @@ h1 { font-family: var(--display); font-style: italic; font-weight: 700; font-siz
 .month::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .list { display: flex; flex-direction: column; gap: 10px; }
 .row { display: grid; grid-template-columns: 76px 1fr; gap: 16px; text-align: left; width: 100%; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--tc, var(--line)); border-radius: 2px; padding: 14px 16px 14px 12px; }
+.row { position: relative; }
+.nocrew { position: absolute; top: 8px; right: 10px; width: 18px; height: 18px; border: 1.5px solid #f5b83d; border-radius: 50%; color: #f5b83d; font: bold 12px/15px Arial, sans-serif; text-align: center; opacity: .75; pointer-events: none; }
+.row:hover .nocrew { opacity: 1; }
 .row { transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, border-color .22s ease; }
 .row:hover, .row:focus-visible { border-color: var(--muted); border-left-color: var(--tc); transform: translateX(10px) scale(1.02); box-shadow: 0 10px 28px rgba(0, 0, 0, .7); position: relative; z-index: 1; }
 .next, .person, .btn.primary { transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s ease, border-color .22s ease, filter .22s ease; }
@@ -590,6 +593,12 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
       return h("span", { "data-type": x.type, text: TYPES[x.type].label + " " + dm(x.date) });
     }));
   }
+  /* Uitroepteken als er (nog) geen crew is ingepland: alleen voor beheerders, komende en niet-geannuleerde klussen */
+  function noCrew(e) {
+    if (!state.canWrite || e.status === "geannuleerd" || e.endDate < todayIso()) return "";
+    var main = !crewText(e.crewIds, e.crew), strike = e.strike && !crewText(e.strikeCrewIds, e.strikeCrew);
+    return main ? "Nog geen crew ingepland" : strike ? "Nog geen crew voor de afbouw" : "";
+  }
   function rowFor(e, dup) {
     var multi = e.endDate !== e.date, pd = parse(e.date);
     return h("button", { class: "row" + (e.status === "geannuleerd" ? " cancelled" : ""), type: "button", "data-type": e.type, onclick: function () { openModal(e.id, "view"); } },
@@ -598,6 +607,7 @@ input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-
         h("span", { class: "m", text: pd.toLocaleDateString("nl-NL", { month: "short" }).replace(".", "") }),
         h("span", { class: "w", text: pd.toLocaleDateString("nl-NL", { weekday: "short" }).replace(".", "") }),
         multi && h("span", { class: "range", text: "t/m " + dm(e.endDate) })),
+      noCrew(e) && h("span", { class: "nocrew", title: noCrew(e), "aria-label": noCrew(e), text: "!" }),
       h("div", { class: "info" },
         h("div", { class: "head" },
           tp(e.type),
